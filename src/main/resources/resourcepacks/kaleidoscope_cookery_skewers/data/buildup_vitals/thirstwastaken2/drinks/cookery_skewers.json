@@ -1,0 +1,14 @@
+{
+  "values": {
+    "kaleidoscope_cookery:apple_skewer": { "thirst": 4, "quenched": 2 },
+    "kaleidoscope_cookery:candied_apple_skewer": { "thirst": 3, "quenched": 1 },
+    "kaleidoscope_cookery:caterpillar_skewer": { "thirst": 0, "quenched": 0 },
+    "kaleidoscope_cookery:candied_caterpillar_skewer": { "thirst": 1, "quenched": 0 },
+    "kaleidoscope_cookery:chorus_fruit_skewer": { "thirst": 3, "quenched": 1 },
+    "kaleidoscope_cookery:candied_chorus_fruit_skewer": { "thirst": 2, "quenched": 1 },
+    "kaleidoscope_cookery:glow_berry_skewer": { "thirst": 3, "quenched": 1 },
+    "kaleidoscope_cookery:candied_glow_berry_skewer": { "thirst": 2, "quenched": 1 },
+    "kaleidoscope_cookery:sweet_berry_skewer": { "thirst": 3, "quenched": 1 },
+    "kaleidoscope_cookery:candied_sweet_berry_skewer": { "thirst": 2, "quenched": 1 }
+  }
+}

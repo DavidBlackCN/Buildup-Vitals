@@ -26,7 +26,7 @@ public final class HydrationAdapter {
         enabled = ThirstCompatibility.supported();
         if (!enabled) {
             if (FabricLoader.getInstance().isModLoaded(ThirstCompatibility.MOD_ID)) {
-                BuildupVitals.LOGGER.warn("Hydration adapter disabled: only TWT2 {} has been verified", ThirstCompatibility.SUPPORTED_VERSION);
+                BuildupVitals.LOGGER.info("Using TWT2's native drink data. The profile overlay and recovery integration require TWT2 {}.", ThirstCompatibility.SUPPORTED_VERSION);
             }
             return;
         }

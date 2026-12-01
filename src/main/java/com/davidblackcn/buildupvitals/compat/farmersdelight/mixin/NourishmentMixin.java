@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class NourishmentMixin extends MobEffect {
     protected NourishmentMixin(MobEffectCategory category, int color) { super(category, color); }
 
-    // 3.6.27 refunds exhaustion here; it has no direct heal call. Keep the effect alive, but disable that economy.
+    // FD refunds exhaustion here. Keep the effect active while Buildup handles the player's food economy.
     @Inject(method = "applyEffectTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;I)Z",
             at = @At("HEAD"), cancellable = true, require = 1, allow = 1)
     private void buildupVitals$economy(ServerLevel level, LivingEntity entity, int amplifier, CallbackInfoReturnable<Boolean> cir) {

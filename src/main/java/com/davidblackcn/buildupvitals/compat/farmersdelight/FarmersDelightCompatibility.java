@@ -18,14 +18,14 @@ import net.minecraft.world.item.ItemStack;
 /** Runtime adapter with no FD class references. Not safe during Mixin selection: it uses Minecraft types. */
 public final class FarmersDelightCompatibility {
     public static final Identifier NOURISHMENT = Identifier.parse("farmersdelight:nourishment");
-    public static final String SUPPORTED_VERSION = FarmersDelightVersion.SUPPORTED_VERSION;
     private FarmersDelightCompatibility() { }
 
     public static boolean supported() {
         return FarmersDelightVersion.supported();
     }
     public static void register() {
-        if (!FabricLoader.getInstance().isModLoaded("farmersdelight")) return;
+        var installed = FabricLoader.getInstance().getModContainer(FarmersDelightVersion.MOD_ID);
+        if (installed.isEmpty()) return;
         if (!ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(BuildupVitals.MOD_ID, "farmers_delight"),
                 FabricLoader.getInstance().getModContainer(BuildupVitals.MOD_ID).orElseThrow(),
                 Component.literal("Buildup Vitals: Farmer's Delight"), PackActivationType.ALWAYS_ENABLED)) {
@@ -33,9 +33,9 @@ public final class FarmersDelightCompatibility {
         }
         if (supported()) {
             ForeignMealBenefits.register(NOURISHMENT, new ForeignMealBenefits.Semantics(true, true));
-            BuildupVitals.LOGGER.info("Farmer's Delight {} semantic bridge enabled", SUPPORTED_VERSION);
+            BuildupVitals.LOGGER.info("Farmer's Delight {} semantic bridge enabled", installed.get().getMetadata().getVersion().getFriendlyString());
         } else {
-            BuildupVitals.LOGGER.warn("Unsupported Farmer's Delight version: profiles remain available, Nourishment semantic bridge disabled (tested {})", SUPPORTED_VERSION);
+            BuildupVitals.LOGGER.warn("Unsupported Farmer's Delight version: profiles remain available, Nourishment semantic bridge disabled (tested {})", FarmersDelightVersion.SUPPORTED_VERSIONS);
         }
     }
     public static boolean nourishment(MobEffectInstance effect) {

@@ -13,7 +13,9 @@ import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -24,12 +26,18 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class CookeryGameTests {
+    private static final List<String> SKEWERS = List.of(
+            "apple_skewer", "sweet_berry_skewer", "glow_berry_skewer", "chorus_fruit_skewer", "caterpillar_skewer",
+            "candied_apple_skewer", "candied_sweet_berry_skewer", "candied_glow_berry_skewer",
+            "candied_chorus_fruit_skewer", "candied_caterpillar_skewer");
+
     static boolean loaded() { return KaleidoscopeVersion.supported("cookery"); }
     static ItemStack food(String name) { return BuiltInRegistries.ITEM.getValue(Identifier.parse("kaleidoscope_cookery:" + name)).getDefaultInstance(); }
     static JsonArray inventory() {
@@ -40,10 +48,12 @@ public class CookeryGameTests {
     @GameTest
     public void inventoryProfilesAndConsumption(GameTestHelper helper) {
         var snapshot = FoodProfileLoader.snapshot(helper.getLevel().getServer());
-        if (!loaded()) {
+        var cookery = FabricLoader.getInstance().getModContainer("kaleidoscope_cookery");
+        if (cookery.isEmpty()) {
             helper.assertTrue(snapshot.resolve(Identifier.parse("kaleidoscope_cookery:tomato")).fallback(), "Absent Cookery: no pack");
             helper.succeed(); return;
         }
+        boolean deepCompatibility = loaded();
         var actual = new HashSet<String>();
         for (var item : BuiltInRegistries.ITEM) {
             var id = BuiltInRegistries.ITEM.getKey(item);
@@ -59,7 +69,7 @@ public class CookeryGameTests {
             var profile = match.profile();
             helper.assertTrue(profile.recoveryHealth() >= 0 && profile.recoveryHealth() <= 6 && profile.recoveryHealth() == Math.rint(profile.recoveryHealth()), "Official HP budget: " + name);
             helper.assertTrue(profile.varietyGroup().isPresent() && profile.consumptionSpeed().isPresent(), "Complete grouping/speed: " + name);
-            if (name.equals("cold_cut_ham_slices") || name.equals("transmutation_lunch_bag")) continue;
+            if (!deepCompatibility || name.equals("cold_cut_ham_slices") || name.equals("transmutation_lunch_bag")) continue;
             var p = RecoveryGameTests.player(helper); p.getFoodData().setFoodLevel(0);
             var nativeFood = stack.get(DataComponents.FOOD);
             helper.assertTrue((nativeFood == null ? 0 : nativeFood.nutrition()) == row.get("nutrition").getAsInt(), "Native nutrition: " + name);
@@ -71,9 +81,57 @@ public class CookeryGameTests {
                 helper.assertTrue(p.hasEffect(ForeignMealBenefits.holder(CookeryEffects.VIGOR).orElseThrow()) && ForeignMealBenefits.mainEffects().stream().filter(p::hasEffect).count() == 1, "Native Vigor occupies main slot: " + name);
             }
         }
-        helper.assertTrue(actual.equals(expected) && actual.size() == 120, "Exact release inventory: " + actual);
+        if (BuiltInRegistries.ITEM.containsKey(Identifier.parse("kaleidoscope_cookery:apple_skewer"))) {
+            expected.addAll(SKEWERS);
+        }
+        helper.assertTrue(actual.equals(expected), "Exact release inventory: " + actual);
         helper.succeed();
     }
+
+    @GameTest
+    public void skewerProfilesAndConsumption(GameTestHelper helper) {
+        var snapshot = FoodProfileLoader.snapshot(helper.getLevel().getServer());
+        for (String name : SKEWERS) {
+            var id = Identifier.fromNamespaceAndPath("kaleidoscope_cookery", name);
+            var match = snapshot.resolve(id);
+            if (!BuiltInRegistries.ITEM.containsKey(id)) {
+                helper.assertTrue(match.fallback(), "Missing skewer should have no profile: " + id);
+                continue;
+            }
+            helper.assertTrue(match.definition().filter(d -> d.selector().id().equals(id)).isPresent(),
+                    "Expected an explicit skewer profile: " + id);
+            var profile = match.profile();
+            var stack = food(name);
+            var player = RecoveryGameTests.player(helper);
+            player.getFoodData().setFoodLevel(0);
+            int nutrition = stack.get(DataComponents.FOOD).nutrition();
+            helper.assertTrue(stack.getUseDuration(player) == profile.consumptionSpeed().orElseThrow().ticks(),
+                    "Profile consumption speed: " + id);
+            var remainder = stack.finishUsingItem(helper.getLevel(), player);
+            helper.assertTrue(remainder.is(Items.STICK) && remainder.getCount() == 1, "One stick returned: " + id);
+            helper.assertTrue(player.getFoodData().getFoodLevel() == Math.min(nutrition, 20), "Native food points: " + id);
+            helper.assertTrue(player.hasEffect(MobEffects.NAUSEA) == name.equals("caterpillar_skewer"),
+                    "Only the plain caterpillar skewer causes nausea on consumption: " + id);
+            helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION) == name.equals("candied_glow_berry_skewer"),
+                    "Candied glow berries retain their night vision: " + id);
+            helper.assertTrue(PlayerRecovery.state(player).reserve() == profile.recoveryHealth(), "Profile recovery: " + id);
+            var entries = PlayerDiet.state(player).entries();
+            helper.assertTrue(entries.size() == 1 && entries.getFirst().foodId().equals(id)
+                    && entries.getFirst().varietyGroup().equals(profile.varietyGroup().orElseThrow()),
+                    "One diet entry with the skewer's variety group: " + id);
+        }
+        helper.succeed();
+    }
+    @GameTest
+    public void nativeSkewerHydration(GameTestHelper helper) {
+        boolean nativeThirst = FabricLoader.getInstance().getModContainer("thirstwastaken2")
+                .map(mod -> mod.getMetadata().getVersion().getFriendlyString().equals("1.12.0+26.3")).orElse(false);
+        if (nativeThirst && BuiltInRegistries.ITEM.containsKey(Identifier.parse("kaleidoscope_cookery:apple_skewer"))) {
+            CookeryThirstTests.exerciseSkewers(helper, SKEWERS);
+        }
+        helper.succeed();
+    }
+
     @GameTest
     public void vigorExclusivityAndOverfull(GameTestHelper helper) {
         if (!loaded()) { helper.succeed(); return; }

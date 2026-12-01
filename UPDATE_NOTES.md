@@ -26,3 +26,5 @@
 - ✨ feat(compat): integrate Kaleidoscope Tavern drink profiles and bounded cuisine effects
 - ✨ feat(compat): balance Kaleidoscope Nether effects and complete food profiles
 - ✨ feat(compat): rebalance Kaleidoscope End mythic cuisine and Void Erosion
+- ✨ feat(compat): 为森罗厨房 1.7 的五种普通串和五种裹糖串补齐食物档案，安装 TWT2 1.12.0 时按食材补水。
+- 🐛 fix(compat): 支持农夫乐事 3.6.30 的滋养效果，修复吃蘑菇煲时滋养与调养同时生效的问题。
