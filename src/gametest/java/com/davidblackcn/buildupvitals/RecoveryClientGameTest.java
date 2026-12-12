@@ -1,21 +1,21 @@
 package com.davidblackcn.buildupvitals;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.davidblackcn.buildupvitals.food.recovery.PlayerRecovery;
 import com.davidblackcn.buildupvitals.food.recovery.RecoveryState;
 import com.davidblackcn.buildupvitals.player.RecoveryAttachments;
 import com.davidblackcn.buildupvitals.food.benefit.MealBenefitState;
 import com.davidblackcn.buildupvitals.food.benefit.MealBenefitType;
 import com.davidblackcn.buildupvitals.food.benefit.PlayerMealBenefits;
-import com.davidblackcn.buildupvitals.player.MealBenefitAttachments;
 import com.davidblackcn.buildupvitals.diet.DietMemory;
 import com.davidblackcn.buildupvitals.diet.PlayerDiet;
-import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -125,14 +125,9 @@ public class RecoveryClientGameTest implements FabricClientGameTest {
         server.runOnServer(instance -> check(PlayerMealBenefits.state(connection.getServerPlayer()).equals(MealBenefitState.EMPTY), "Respawn does not copy benefit"));
         server.runOnServer(instance -> check(PlayerDiet.state(connection.getServerPlayer()).equals(DietMemory.EMPTY), "Respawn does not copy diet"));
         server.runOnServer(instance -> {
-            try {
-                check(instance.getCommands().getDispatcher().execute("buildupvitals recovery @a[limit=1]",
-                        instance.createCommandSourceStack()) == 1, "Recovery query succeeds");
-                check(instance.getCommands().getDispatcher().execute("buildupvitals diet @a[limit=1]",
-                        instance.createCommandSourceStack()) == 1, "Diet query succeeds");
-            } catch (CommandSyntaxException exception) {
-                throw new AssertionError("Recovery query failed", exception);
-            }
+            checkQuery(instance, "buildupvitals recovery @a[limit=1]");
+            checkQuery(instance, "buildupvitals diet @a[limit=1]");
+            checkQuery(instance, "buildupvitals food profile minecraft:mushroom_stew");
         });
         BuildupVitals.LOGGER.info("Stage 4 connected recovery, benefit and diet scenario passed");
     }
@@ -165,13 +160,16 @@ public class RecoveryClientGameTest implements FabricClientGameTest {
             var memory = PlayerDiet.state(connection.getServerPlayer());
             check(memory.entries().size() == 10 && memory.variety().foodMultiplier() > 1,
                     "Diet history and derived bonus must survive save, reconnect and dimension transfer");
-            try {
-                check(instance.getCommands().getDispatcher().execute("buildupvitals diet @a[limit=1]",
-                        instance.createCommandSourceStack()) == 1, "Populated diet history query succeeds");
-            } catch (CommandSyntaxException exception) {
-                throw new AssertionError("Diet history query failed", exception);
-            }
+            checkQuery(instance, "buildupvitals diet @a[limit=1]");
         });
+    }
+
+    private static void checkQuery(MinecraftServer server, String query) {
+        var succeeded = new AtomicBoolean();
+        var source = server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER)
+                .withCallback((success, result) -> succeeded.set(success && result == 1));
+        server.getCommands().performPrefixedCommand(source, query);
+        check(succeeded.get(), "Query failed: " + query);
     }
 
     private static void check(boolean condition, String message) {

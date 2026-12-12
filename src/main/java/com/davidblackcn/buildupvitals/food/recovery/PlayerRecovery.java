@@ -56,18 +56,23 @@ public final class PlayerRecovery {
         var step = RecoveryController.tick(before, new RecoveryController.Conditions(player.isAlive(),
                 !player.isCreative() && !player.isSpectator(), player.getHealth(), player.getMaxHealth(),
                 food.getFoodLevel(), food.getSaturationLevel(),
-                player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)), PlayerMealBenefits.foodInterval(player),
+                player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION) && player.canHealNaturally()),
+                PlayerMealBenefits.foodInterval(player),
                 naturalSpeed(player), !com.davidblackcn.buildupvitals.food.overeating.PlayerOvereat.overfull(player));
         float health = player.getHealth();
-        if (step.healing() > 0) {
-            player.heal(step.healing());
+        // Food still works with natural regeneration disabled. Only the uncovered part is natural.
+        if (step.foodHealing() > 0) {
+            player.heal(step.foodHealing());
         }
-        float gained = Math.max(0, player.getHealth() - health);
-        float exhaustion = step.exhaustion(gained);
-        if (exhaustion > 0) {
-            food.addExhaustion(exhaustion);
+        float afterFood = player.getHealth();
+        if (step.naturalHealing() > 0) {
+            player.healNaturally(step.naturalHealing());
+            float exhaustion = step.naturalExhaustion(player.getHealth() - afterFood);
+            if (exhaustion > 0) {
+                food.addExhaustion(exhaustion);
+            }
         }
-        store(player, before, step.settle(gained));
+        store(player, before, step.settle(afterFood - health));
     }
 
     /** A reviewed cuisine effect supplies reserve, never a second healing clock or diet event. */

@@ -50,6 +50,10 @@ class RecoveryControllerTest {
         assertEquals(1, step.healing());
         assertEquals(0, step.settle(1).reserve());
         assertEquals(3, step.exhaustion(1));
+        assertEquals(.5f, step.naturalHealing());
+        assertEquals(1.5f, step.naturalExhaustion(.25f));
+        assertEquals(0, step.naturalExhaustion(0));
+        assertEquals(.5, step.settle(0).reserve());
         assertEquals(0, step.exhaustion(.25f));
         assertEquals(.25, step.settle(.25f).reserve());
         assertEquals(10, RecoveryController.naturalInterval(c(20, 6, true), 1.15 * 1.075));

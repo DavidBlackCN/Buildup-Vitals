@@ -17,7 +17,7 @@ class RecoveryBalanceComparisonTest {
         double totalExhaustion;
         Nutrition(int hunger, float saturation) { this.hunger = hunger; this.saturation = saturation; }
         void tick() {
-            // Target 26.3 FoodData.tick processes one exhaustion unit before its healing branches.
+            // Target 26.4 FoodData.tick processes one exhaustion unit before its healing branches.
             if (exhaustion > 4) {
                 exhaustion -= 4;
                 if (saturation > 0) saturation = Math.max(0, saturation - 1);
@@ -46,7 +46,7 @@ class RecoveryBalanceComparisonTest {
     }
 
     private static Result vanilla(int hunger, float saturation) {
-        // Independent reference from the resolved MC 26.3 FoodData source: 10/80 ticks,
+        // Independent reference from the resolved MC 26.4 FoodData source: 10/80 ticks,
         // min(saturation,6)/6 HP, exhaustion >4, full offered cost even on the clipped last pulse.
         var food = new Nutrition(hunger, saturation);
         float health = 10;

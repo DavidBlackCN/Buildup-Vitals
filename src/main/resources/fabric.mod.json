@@ -37,13 +37,11 @@
     }
   ],
   "suggests": {
-    "thirstwastaken2": ["=1.6.2+26.3", "=1.12.0+26.3"],
-    "farmersdelight": ["=26.3-3.6.27+refabricated", "=26.3-3.6.30+refabricated"],
-    "moredelight": "=26.09.16-26.3-fabric"
+    "farmersdelight": ["=26.4-3.6.30+refabricated", "=26.4-3.6.31+refabricated"]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "~26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
     "java": ">=25",
     "fabric-api": "*"
   }

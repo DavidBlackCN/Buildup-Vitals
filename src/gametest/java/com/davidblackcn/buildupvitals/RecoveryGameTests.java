@@ -99,6 +99,24 @@ public class RecoveryGameTests {
     }
 
     @GameTest
+    public void fractionalReserveSharesOnePulseWithNaturalHealing(GameTestHelper helper) {
+        var player = player(helper);
+        var food = player.getFoodData();
+        food.setFoodLevel(20);
+        food.setSaturation(10);
+        player.setAttached(RecoveryAttachments.RECOVERY, new RecoveryState(0.5, 9, RecoveryState.Mode.FOOD));
+        ticks(player, 1);
+        helper.assertTrue(player.getHealth() == 11 && PlayerRecovery.state(player).reserve() == 0,
+                "Half a point from food and half from natural regeneration make one HP");
+        ticks(player, 1);
+        helper.assertTrue(food.getSaturationLevel() == 10, "Food portion does not incur exhaustion");
+        food.addExhaustion(1.1f);
+        ticks(player, 1);
+        helper.assertTrue(food.getSaturationLevel() == 9, "Natural half incurred three exhaustion");
+        helper.succeed();
+    }
+
+    @GameTest
     public void externalHealingAndGoldenAppleRemainIndependent(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         player.heal(2);

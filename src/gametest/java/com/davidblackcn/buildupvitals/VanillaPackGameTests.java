@@ -43,7 +43,7 @@ public class VanillaPackGameTests {
                     "Native nutrition is preserved: " + id);
             count++;
         }
-        helper.assertTrue(count == 40, "Verified 26.3 food inventory contains 40 items, got " + count);
+        helper.assertTrue(count == 40, "Verified 26.4 food inventory contains 40 items, got " + count);
         helper.assertTrue(snapshot.resolve(BuiltInRegistries.ITEM.getKey(TestFoods.FALLBACK)).fallback(),
                 "Unknown mod food remains an honest fallback");
         helper.succeed();

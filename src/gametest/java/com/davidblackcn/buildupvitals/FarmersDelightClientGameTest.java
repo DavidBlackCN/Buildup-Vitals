@@ -69,7 +69,7 @@ public class FarmersDelightClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> check(!client.player.hasEffect(BuildupEffects.RESTORATIVE) && !client.player.hasEffect(BuildupEffects.INVIGORATED), "Only Nourishment icon synced"));
         Path pack = server.computeOnServer(instance -> instance.getWorldPath(LevelResource.DATAPACK_DIR).resolve("buildup_fd_override"));
         Path profile = pack.resolve("data/buildup_vitals/buildup_vitals/food_profiles/farmersdelight/chicken_soup.json");
-        write(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"FD override test\",\"min_format\":121,\"max_format\":121}}");
+        write(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"FD override test\",\"min_format\":129,\"max_format\":129}}");
         for (String benefit : new String[]{"none", "buildup_vitals:restorative", "buildup_vitals:invigorated", "farmersdelight:nourishment"}) {
             write(profile, "{\"schema_version\":1,\"selector\":{\"item\":\"farmersdelight:chicken_soup\"},\"quality\":\"prepared\",\"recovery\":{\"health\":1},\"hydration\":{\"thirst\":3,\"quenched\":1},\"consumption\":{\"speed\":\"quick\"}"
                     + (benefit.equals("none") ? "" : ",\"meal_benefit\":\"" + benefit + "\"") + "}");
@@ -166,7 +166,7 @@ public class FarmersDelightClientGameTest implements FabricClientGameTest {
             context.waitFor(client -> client.gui.overlay() == null);
             assertClient(context);
             context.setScreen(() -> new Screen(Component.literal("FD tooltip verification")) {
-                @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float delta) {
+                @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
                     extractTransparentBackground(graphics);
                     graphics.setTooltipForNextFrame(font, FarmersDelightGameTests.food("chicken_soup"), width / 2 - 80, height / 2 - 40);
                 }

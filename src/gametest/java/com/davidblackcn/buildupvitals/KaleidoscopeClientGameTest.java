@@ -28,7 +28,7 @@ public class KaleidoscopeClientGameTest implements FabricClientGameTest {
                 context.waitFor(client -> future.isDone()); future.join(); context.waitFor(client -> client.gui.overlay() == null);
                 assertCookeryTooltips(context);
                 context.setScreen(() -> new Screen(Component.literal("Kaleidoscope Cookery tooltip verification")) {
-                    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float delta) {
+                    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
                         extractTransparentBackground(graphics);
                         graphics.setTooltipForNextFrame(font, CookeryGameTests.food("pork_bone_soup"), width / 2 - 80, height / 2 - 40);
                     }
@@ -48,7 +48,7 @@ public class KaleidoscopeClientGameTest implements FabricClientGameTest {
             var file = pack.resolve("data/buildup_vitals/buildup_vitals/food_profiles/kaleidoscope_cookery/pork_bone_soup.json");
             try {
                 java.nio.file.Files.createDirectories(file.getParent());
-                java.nio.file.Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Cookery override test\",\"min_format\":121,\"max_format\":121}}");
+                java.nio.file.Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Cookery override test\",\"min_format\":129,\"max_format\":129}}");
                 for (String benefit : List.of("none", "buildup_vitals:restorative", "kaleidoscope_cookery:vigor")) {
                     java.nio.file.Files.writeString(file, "{\"schema_version\":1,\"selector\":{\"item\":\"kaleidoscope_cookery:pork_bone_soup\"},\"quality\":\"prepared\",\"recovery\":{\"health\":1},\"hydration\":{\"thirst\":0,\"quenched\":0},\"consumption\":{\"speed\":\"quick\"}"
                             + (benefit.equals("none") ? "" : ",\"meal_benefit\":\"" + benefit + "\"") + "}");

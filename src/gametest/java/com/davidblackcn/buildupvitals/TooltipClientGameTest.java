@@ -61,7 +61,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
         Path pack = server.computeOnServer(instance -> instance.getWorldPath(LevelResource.DATAPACK_DIR).resolve("buildup_tooltip_test"));
         Path stew = pack.resolve("data/buildup_vitals/buildup_vitals/food_profiles/mushroom_stew.json");
         Path potato = pack.resolve("data/buildup_vitals_test/buildup_vitals/food_profiles/potato.json");
-        write(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Tooltip sync test\",\"min_format\":121,\"max_format\":121}}");
+        write(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Tooltip sync test\",\"min_format\":129,\"max_format\":129}}");
         write(stew, profile("minecraft:mushroom_stew", 7));
         write(potato, profile("buildup_vitals_test:fallback_food", 2));
         reload(context, server, false);
@@ -194,7 +194,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
         PreviewScreen() { super(Component.literal("Tooltip verification")); }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
             extractTransparentBackground(graphics);
             graphics.setTooltipForNextFrame(font, new ItemStack(Items.MUSHROOM_STEW), width / 2 - 90, height / 2 - 45);
         }

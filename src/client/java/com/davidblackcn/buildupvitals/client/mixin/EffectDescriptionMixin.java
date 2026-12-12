@@ -16,10 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Add a short explanation on hover in either compact or expanded vanilla effect cards. */
 @Mixin(EffectsInInventory.class)
 public abstract class EffectDescriptionMixin {
-    @Inject(method = "extractText(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;IIIIII)V",
+    @Inject(method = "extractText(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;IIII)V",
             at = @At("TAIL"), require = 1, allow = 1)
     private void buildupVitals$description(GuiGraphicsExtractor graphics, Component name, Component duration, Font font,
-            int x, int y, int width, int step, int mouseX, int mouseY, CallbackInfo ci) {
+            int x, int y, int width, int step, CallbackInfo ci) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + step
                 && name.getContents() instanceof TranslatableContents text && (text.getKey().startsWith("effect.buildup_vitals.")
                 || (com.davidblackcn.buildupvitals.compat.farmersdelight.FarmersDelightCompatibility.supported() && text.getKey().equals("effect.farmersdelight.nourishment"))

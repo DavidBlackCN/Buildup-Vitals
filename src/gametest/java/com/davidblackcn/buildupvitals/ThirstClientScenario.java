@@ -71,7 +71,7 @@ final class ThirstClientScenario {
         Path pack = server.computeOnServer(instance -> instance.getWorldPath(LevelResource.DATAPACK_DIR).resolve("buildup_hydration_test"));
         Path profile = pack.resolve("data/buildup_vitals_test/buildup_vitals/food_profiles/hydration.json");
         Path drink = pack.resolve("data/buildup_vitals_test/thirstwastaken2/drinks/hydration.json");
-        write(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Hydration test\",\"min_format\":121,\"max_format\":121}}");
+        write(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Hydration test\",\"min_format\":129,\"max_format\":129}}");
         write(profile, profile(6, 8));
         reload(context, server, false);
         awaitProfile(context, 6);
@@ -176,7 +176,7 @@ final class ThirstClientScenario {
         private final ItemStack stack;
         private PreviewScreen() { this(new ItemStack(TestFoods.FALLBACK)); }
         private PreviewScreen(ItemStack stack) { super(Component.literal("Hydration verification")); this.stack = stack; }
-        @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float delta) {
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
             extractTransparentBackground(graphics);
             graphics.setTooltipForNextFrame(font, stack, width / 2 - 50, height / 2 - 45);
         }

@@ -41,7 +41,7 @@ public class MoreDelightClientGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.gui.overlay() == null);
                 assertTooltips(context);
                 context.setScreen(() -> new Screen(Component.literal("More Delight tooltip verification")) {
-                    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float delta) {
+                    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
                         extractTransparentBackground(graphics);
                         graphics.setTooltipForNextFrame(font, MoreDelightGameTests.food("carrot_soup"), width / 2 - 80, height / 2 - 40);
                     }
@@ -59,7 +59,7 @@ public class MoreDelightClientGameTest implements FabricClientGameTest {
                 var profile = pack.resolve("data/buildup_vitals/buildup_vitals/food_profiles/moredelight/carrot_soup.json");
                 try {
                     Files.createDirectories(profile.getParent());
-                    Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"More Delight override test\",\"min_format\":121,\"max_format\":121}}");
+                    Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"More Delight override test\",\"min_format\":129,\"max_format\":129}}");
                     for (String benefit : List.of("none", "buildup_vitals:restorative", "farmersdelight:nourishment")) {
                         Files.writeString(profile, "{\"schema_version\":1,\"selector\":{\"item\":\"moredelight:carrot_soup\"},\"quality\":\"prepared\",\"recovery\":{\"health\":1},\"hydration\":{\"thirst\":3,\"quenched\":1},\"consumption\":{\"speed\":\"quick\"}"
                                 + (benefit.equals("none") ? "" : ",\"meal_benefit\":\"" + benefit + "\"") + "}");

@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(ServerPlayer.class)
 public abstract class ActivityExhaustionMixin {
-    // Verified 26.3: six movement sites (water, sprint, zero-cost walk/crouch), two jump sites.
+    // Verified 26.4: six movement sites (water, sprint, zero-cost walk/crouch), two jump sites.
     // Climbing has no vanilla exhaustion call. Never wrap causeFoodExhaustion globally.
     @ModifyArg(method = "checkMovementStatistics(DDD)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;causeFoodExhaustion(F)V"),

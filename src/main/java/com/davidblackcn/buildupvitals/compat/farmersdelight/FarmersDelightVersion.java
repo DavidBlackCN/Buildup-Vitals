@@ -7,7 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class FarmersDelightVersion {
     public static final String MOD_ID = "farmersdelight";
     static final List<String> SUPPORTED_VERSIONS = List.of(
-            "26.3-3.6.27+refabricated", "26.3-3.6.30+refabricated");
+            "26.4-3.6.30+refabricated", "26.4-3.6.31+refabricated");
 
     private FarmersDelightVersion() { }
 

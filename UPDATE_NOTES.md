@@ -28,3 +28,5 @@
 - ✨ feat(compat): rebalance Kaleidoscope End mythic cuisine and Void Erosion
 - ✨ feat(compat): 为森罗厨房 1.7 的五种普通串和五种裹糖串补齐食物档案，安装 TWT2 1.12.0 时按食材补水。
 - 🐛 fix(compat): 支持农夫乐事 3.6.30 的滋养效果，修复吃蘑菇煲时滋养与调养同时生效的问题。
+- ⬆️ feat(port): 支持 Minecraft 26.4 和 Fabric Loader 0.20.1，适配自然回血、查询命令和背包状态提示。内置数据包更新至格式 129.0，原有食物档案和玩家数据格式不变。
+- ✨ feat(compat): 适配农夫乐事重织版 26.4-3.6.30 和 26.4-3.6.31 的 80 种食物与饮品。森罗物语、More Delight 和 TWT2 的 26.4 版尚未发布，暂时保留兼容数据。

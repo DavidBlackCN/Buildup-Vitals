@@ -5,6 +5,7 @@ import com.davidblackcn.buildupvitals.food.benefit.MealBenefitRegistry;
 import com.davidblackcn.buildupvitals.food.profile.DietCategory;
 import com.davidblackcn.buildupvitals.food.profile.ProfileSnapshot;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
@@ -17,10 +18,10 @@ public final class FoodProfileCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
                 Commands.literal("buildupvitals")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("food")
                                 .then(Commands.literal("profile")
-                                        .then(Commands.argument("item", ItemArgument.item(context))
+                                        .then(Commands.argument("item", ItemArgument.item())
                                                 .executes(command -> show(command.getSource(), ItemArgument
                                                         .getItem(command, "item").item().unwrapKey().orElseThrow().identifier())))))));
     }

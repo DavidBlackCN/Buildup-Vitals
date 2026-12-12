@@ -64,44 +64,19 @@ dependencies {
     gametestCompileOnly "maven.modrinth:thirst-was-taken-2:${project.thirst_version}"
     gametestCompileOnly "maven.modrinth:kaleidoscope-cookery-refabricated:${project.kaleidoscope_cookery_version}"
     gametestCompileOnly "maven.modrinth:kaleidoscope-end-refabricated:${project.kaleidoscope_end_version}"
-    if (providers.gradleProperty('withEnd').map { it.toBoolean() }.getOrElse(false)) {
-        localRuntime "maven.modrinth:kaleidoscope-end-refabricated:${project.kaleidoscope_end_version}"
-        gametestRuntimeOnly "maven.modrinth:kaleidoscope-end-refabricated:${project.kaleidoscope_end_version}"
-        localRuntime "maven.modrinth:forge-config-api-port:${project.forge_config_api_version}"
-        gametestRuntimeOnly "maven.modrinth:forge-config-api-port:${project.forge_config_api_version}"
-    }
     gametestCompileOnly "maven.modrinth:kaleidoscope-nether-refabricated:${project.kaleidoscope_nether_version}"
-    if (providers.gradleProperty('withNether').map { it.toBoolean() }.getOrElse(false)) {
-        // Required by the upstream Nether release but omitted from its fabric.mod.json.
-        localRuntime "maven.modrinth:forge-config-api-port:${project.forge_config_api_version}"
-        gametestRuntimeOnly "maven.modrinth:forge-config-api-port:${project.forge_config_api_version}"
-        localRuntime "maven.modrinth:kaleidoscope-nether-refabricated:${project.kaleidoscope_nether_version}"
-        gametestRuntimeOnly "maven.modrinth:kaleidoscope-nether-refabricated:${project.kaleidoscope_nether_version}"
-    }
     gametestCompileOnly "maven.modrinth:kaleidoscope-tavern-refabricated:${project.kaleidoscope_tavern_version}"
-    if (providers.gradleProperty('withTavern').map { it.toBoolean() }.getOrElse(false)) {
-        localRuntime "maven.modrinth:kaleidoscope-tavern-refabricated:${project.kaleidoscope_tavern_version}"
-        gametestRuntimeOnly "maven.modrinth:kaleidoscope-tavern-refabricated:${project.kaleidoscope_tavern_version}"
-    }
-    if (providers.gradleProperty('withCookery').map { it.toBoolean() }.getOrElse(false) || providers.gradleProperty('withNether').map { it.toBoolean() }.getOrElse(false) || providers.gradleProperty('withEnd').map { it.toBoolean() }.getOrElse(false)) {
-        localRuntime "maven.modrinth:kaleidoscope-cookery-refabricated:${project.kaleidoscope_cookery_version}"
-        gametestRuntimeOnly "maven.modrinth:kaleidoscope-cookery-refabricated:${project.kaleidoscope_cookery_version}"
-    }
     gametestCompileOnly "maven.modrinth:farmers-delight-refabricated:${project.farmers_delight_version}"
-    if (providers.gradleProperty('withFarmersDelight').map { it.toBoolean() }.getOrElse(false)
-            || providers.gradleProperty('withMoreDelight').map { it.toBoolean() }.getOrElse(false)) {
+    if (providers.gradleProperty('withFarmersDelight').map { it.toBoolean() }.getOrElse(false)) {
         localRuntime "maven.modrinth:farmers-delight-refabricated:${project.farmers_delight_version}"
         gametestRuntimeOnly "maven.modrinth:farmers-delight-refabricated:${project.farmers_delight_version}"
     }
-    if (providers.gradleProperty('withMoreDelight').map { it.toBoolean() }.getOrElse(false)) {
-        localRuntime "maven.modrinth:more-delight:${project.more_delight_version}"
-        localRuntime "maven.modrinth:delight-lib:${project.delight_lib_version}"
-        gametestRuntimeOnly "maven.modrinth:more-delight:${project.more_delight_version}"
-        gametestRuntimeOnly "maven.modrinth:delight-lib:${project.delight_lib_version}"
-    }
-    if (providers.gradleProperty('withThirst').map { it.toBoolean() }.getOrElse(false)) {
-        localRuntime "maven.modrinth:thirst-was-taken-2:${project.thirst_version}"
-        gametestRuntimeOnly "maven.modrinth:thirst-was-taken-2:${project.thirst_version}"
+}
+
+// Keep an old command from silently running the base suite without its requested mods.
+['withCookery', 'withTavern', 'withNether', 'withEnd', 'withMoreDelight', 'withThirst'].each { flag ->
+    if (providers.gradleProperty(flag).map { it.toBoolean() }.getOrElse(false)) {
+        throw new GradleException("-P${flag} requires a Fabric 26.4 release. Use -PtestClientModsDir for local 26.4 fixtures.")
     }
 }
 

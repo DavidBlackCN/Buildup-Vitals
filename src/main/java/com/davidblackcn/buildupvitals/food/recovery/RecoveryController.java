@@ -18,8 +18,14 @@ public final class RecoveryController {
             return new RecoveryState(Math.max(0, state.reserve() - Math.min(foodHealing, actual(gained))),
                     state.progress(), state.mode());
         }
+        public float naturalHealing() {
+            return healing - foodHealing;
+        }
+        public float naturalExhaustion(float naturalGain) {
+            return Math.min(naturalHealing(), actual(naturalGain)) * RecoveryBalance.NATURAL_EXHAUSTION_PER_HP;
+        }
         public float exhaustion(float gained) {
-            return Math.max(0, actual(gained) - foodHealing) * RecoveryBalance.NATURAL_EXHAUSTION_PER_HP;
+            return naturalExhaustion(gained - foodHealing);
         }
     }
 

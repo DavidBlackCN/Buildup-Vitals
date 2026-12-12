@@ -4,6 +4,7 @@ import com.davidblackcn.buildupvitals.food.recovery.PlayerRecovery;
 import com.davidblackcn.buildupvitals.food.benefit.PlayerMealBenefits;
 import com.davidblackcn.buildupvitals.diet.PlayerDiet;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -16,7 +17,7 @@ public final class RecoveryCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
                 Commands.literal("buildupvitals")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("recovery")
                                 .executes(command -> show(command.getSource(), command.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())

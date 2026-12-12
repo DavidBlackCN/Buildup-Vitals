@@ -3,6 +3,7 @@ package com.davidblackcn.buildupvitals.command;
 import com.davidblackcn.buildupvitals.diet.PlayerDiet;
 import com.davidblackcn.buildupvitals.diet.VarietyBalance;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -15,7 +16,7 @@ public final class DietCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
                 Commands.literal("buildupvitals")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("diet")
                                 .executes(command -> show(command.getSource(), command.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())

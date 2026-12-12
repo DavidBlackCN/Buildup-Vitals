@@ -24,7 +24,7 @@ public abstract class FoodRecoveryMixin {
         if (user instanceof ServerPlayer player) PlayerOvereat.foodConsumed(player, nutrition());
     }
 
-    // 26.3 has no public completed-food event. Called once by Consumable, before stack shrink.
+    // 26.4 has no public completed-food event. Called once by Consumable, before stack shrink.
     @Inject(method = "onConsume(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/component/Consumable;)V",
             at = @At("TAIL"))
     private void buildupVitals$foodConsumed(Level level, LivingEntity user, ItemStack stack, Consumable consumable, CallbackInfo ci) {
